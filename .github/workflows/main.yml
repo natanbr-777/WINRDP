@@ -1,5 +1,5 @@
 
-name: Windows Environment Check
+name: Windows-CRD
 
 on:
   workflow_dispatch:
