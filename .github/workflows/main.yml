@@ -1,24 +1,33 @@
-name: Windows-CRD
 
-on: 
+name: Windows Environment Check
+
+on:
   workflow_dispatch:
-    inputs:
-      authcode:
-        description: 'Enter CRD code'
-        required: true
-      pincode:
-        description: 'Six digit Pin'
-        required: true
-  
+
+permissions:
+  contents: read
+
 jobs:
-  build:
+  windows-check:
+    name: Windows Security Check
     runs-on: windows-latest
+    timeout-minutes: 10
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Initializing Setup
-      run: ./setup.ps1
-    - name: Starting CRD
-      run: ${{ github.event.inputs.authcode }} -pin=${{ github.event.inputs.pincode }}
-    - name: Keep Alive
-      run: ./timeout.ps1
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check Windows
+        shell: pwsh
+        run: |
+          Write-Host "Windows runner is ready."
+          Get-ComputerInfo |
+            Select-Object WindowsProductName, WindowsVersion
+
+      - name: Check PowerShell
+        shell: pwsh
+        run: |
+          $PSVersionTable
+          Write-Host "Security check completed."
